@@ -18,6 +18,7 @@ function fetchWeather(){
   const hasData=!!main.querySelector(".wx-icon");
   if(!hasData) main.innerHTML='<div class="wx-err wx-loading">正在获取天气…</div>';
   const done=(lat,lon,label)=>{
+    try{ localStorage.setItem("wxLoc",JSON.stringify({lat:+lat,lon:+lon,label:label})); }catch(e){}
     const url="https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+
       "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m"+
       "&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4";
@@ -69,8 +70,15 @@ function fetchWeather(){
       if(j && j.success!==false && j.latitude){
         const la=j.latitude.toFixed(3), lo=j.longitude.toFixed(3);
         revName(la,lo).then(n=>done(la,lo,n||j.city||j.region||"IP 定位"));
-      }else done(39.9042,116.4074,"北京");
-    }).catch(()=>done(39.9042,116.4074,"北京"));
+      }else fallbackLoc();
+    }).catch(fallbackLoc);
+  }
+  /* 终极兜底：优先复用上次成功定位（避免瞬时定位失败跳到北京），从未成功过才用北京 */
+  function fallbackLoc(){
+    let loc=null;
+    try{ loc=JSON.parse(localStorage.getItem("wxLoc")||"null"); }catch(e){}
+    if(loc && loc.lat) done(loc.lat,loc.lon,loc.label||"上次定位");
+    else done(39.9042,116.4074,"北京");
   }
   if(!navigator.geolocation){ ipLocate(); return; }
   navigator.geolocation.getCurrentPosition(
@@ -78,8 +86,8 @@ function fetchWeather(){
       const la=p.coords.latitude.toFixed(3), lo=p.coords.longitude.toFixed(3);
       revName(la,lo).then(n=>done(la,lo,n||"当前位置"));
     },
-    ()=>ipLocate(),       // 用户拒绝授权或超时 → IP 定位
-    {timeout:8000}
+    ()=>ipLocate(),       // 用户拒绝授权或超时 → IP 定位 → 上次定位 → 北京
+    {timeout:8000, maximumAge:600000}   // 允许复用 10 分钟内的定位缓存，唤醒场景秒返回
   );
 }
 document.getElementById("wxRefresh").onclick=fetchWeather;
