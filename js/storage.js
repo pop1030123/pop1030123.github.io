@@ -6,6 +6,7 @@
 const LS_KEY = "dash-settings-v2";
 const DEFAULTS = {
   theme:"auto", anim:"flip", weekStart:0,
+  wxLoc:null,   /* 手动指定天气城市 {name,lat,lon}；null=自动定位 */
   cards:{date:true,time:true,calendar:true,weather:true}
 };
 let S = loadSettings();

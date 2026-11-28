@@ -18,7 +18,48 @@ function syncSettingsUI(){
   document.querySelectorAll("#segAnim button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.anim));
   document.querySelectorAll("#segWeek button").forEach(b=>b.classList.toggle("on",+b.dataset.v===S.weekStart));
   document.querySelectorAll(".chk input").forEach(c=>c.checked=!!S.cards[c.dataset.card]);
+  syncWxCityUI();
 }
+/* ============ 天气城市手动设置 ============ */
+const _wxCityList=document.getElementById("wxCityList");
+function syncWxCityUI(){
+  const inp=document.getElementById("wxCityInput");
+  inp.value = S.wxLoc? S.wxLoc.name : "";
+  if(S.wxLoc){
+    _wxCityList.innerHTML='<div class="wx-city-cur">当前手动城市：'+escHtml(S.wxLoc.name)+"（"+S.wxLoc.lat+", "+S.wxLoc.lon+"）</div>";
+  }else{
+    _wxCityList.innerHTML='<div class="wx-city-cur">自动定位（浏览器定位 → IP 定位）</div>';
+  }
+}
+function _wxCitySearch(){
+  const inp=document.getElementById("wxCityInput");
+  const q=inp.value.trim();
+  if(!q){ syncWxCityUI(); return; }
+  _wxCityList.innerHTML='<div class="wx-city-cur">搜索中…</div>';
+  fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(q)+"&count=6&language=zh&format=json")
+    .then(r=>r.json()).then(j=>{
+      const rs=j.results||[];
+      if(!rs.length){ _wxCityList.innerHTML='<div class="wx-city-cur">未找到匹配城市</div>'; return; }
+      _wxCityList.innerHTML="";
+      rs.forEach(r=>{
+        const el=document.createElement("div"); el.className="wx-city-item";
+        el.textContent=(r.name||"")+(r.admin1?" · "+r.admin1:"")+(r.country?" · "+r.country:"")+
+          "  ("+(+r.latitude).toFixed(2)+", "+(+r.longitude).toFixed(2)+")";
+        el.onclick=()=>{
+          S.wxLoc={name:r.name||q, lat:+r.latitude.toFixed(3), lon:+r.longitude.toFixed(3)};
+          save(); syncWxCityUI();
+          if(typeof fetchWeather==="function") fetchWeather();
+        };
+        _wxCityList.appendChild(el);
+      });
+    }).catch(()=>{ _wxCityList.innerHTML='<div class="wx-city-cur">搜索失败，请重试</div>'; });
+}
+document.getElementById("wxCitySearch").onclick=_wxCitySearch;
+document.getElementById("wxCityInput").onkeydown=e=>{ if(e.key==="Enter") _wxCitySearch(); };
+document.getElementById("wxCityAuto").onclick=()=>{
+  S.wxLoc=null; save(); syncWxCityUI();
+  if(typeof fetchWeather==="function") fetchWeather();
+};
 function segBind(id,fn){
   document.querySelectorAll("#"+id+" button").forEach(b=>b.onclick=()=>{
     fn(b.dataset.v); save(); syncSettingsUI();   // 点击后立即刷新选中态

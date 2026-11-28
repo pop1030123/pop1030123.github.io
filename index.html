@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dashboard">
 <!-- 样式：基础 → 组件 → 响应式（顺序不可颠倒，响应式须最后覆盖） -->
-<link rel="stylesheet" href="css/base.css?v=12">
-<link rel="stylesheet" href="css/components.css?v=12">
-<link rel="stylesheet" href="css/responsive.css?v=12">
+<link rel="stylesheet" href="css/base.css?v=13">
+<link rel="stylesheet" href="css/components.css?v=13">
+<link rel="stylesheet" href="css/responsive.css?v=13">
 </head>
 <body data-anim="flip">
 
@@ -110,20 +110,30 @@
   </div>
 
   <div class="set-group">
+    <label>天气城市（手动指定，避免 VPN/IP 定位误判）</label>
+    <div class="wx-city-set">
+      <input id="wxCityInput" placeholder="输入城市名，如：西安" enterkeyhint="search">
+      <button id="wxCitySearch">搜索</button>
+    </div>
+    <div id="wxCityList" class="wx-city-list"></div>
+    <button id="wxCityAuto" class="wx-city-auto">恢复自动定位</button>
+  </div>
+
+  <div class="set-group">
     <button class="danger" id="btnReset">清除全部本地数据</button>
   </div>
 </aside>
 
 <!-- 脚本：按依赖顺序加载（传统 script，无构建依赖；main.js 必须最后） -->
-<script src="js/storage.js?v=8"></script>
+<script src="js/storage.js?v=9"></script>
 <script src="js/lunar.js?v=8"></script>
 <script src="js/shapes.js?v=8"></script>
 <script src="js/theme.js?v=8"></script>
 <script src="js/date.js?v=8"></script>
 <script src="js/clock.js?v=8"></script>
-<script src="js/weather.js?v=13"></script>
+<script src="js/weather.js?v=16"></script>
 <script src="js/calendar.js?v=10"></script>
-<script src="js/settings.js?v=8"></script>
+<script src="js/settings.js?v=10"></script>
 <script src="js/scale.js?v=9"></script>
 <script src="js/main.js?v=11"></script>
 </body>

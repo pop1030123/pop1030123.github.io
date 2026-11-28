@@ -17,7 +17,15 @@ function fetchWeather(){
   /* 刷新（已有数据）时不清空旧内容，避免瞬时网络抖动把正常显示毁掉 */
   const hasData=!!main.querySelector(".wx-icon");
   if(!hasData) main.innerHTML='<div class="wx-err wx-loading">正在获取天气…</div>';
-  const done=(lat,lon,label)=>{
+  /* 手动指定城市（设置里配置）时直接使用其坐标，跳过浏览器定位 / IP 定位，
+     避免 VPN 等导致 IP 定位出错。注意：必须放在 main/hasData 初始化之后，
+     done 闭包引用这两个变量，提前调用会触发 TDZ 错误 */
+  if(S.wxLoc && S.wxLoc.lat){
+    done(S.wxLoc.lat, S.wxLoc.lon, S.wxLoc.name||"指定城市");
+    return;
+  }
+  /* 函数声明（有提升）：手动城市分支可在其声明前安全调用 */
+  function done(lat,lon,label){
     try{ localStorage.setItem("wxLoc",JSON.stringify({lat:+lat,lon:+lon,label:label})); }catch(e){}
     const url="https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+
       "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m"+
@@ -56,7 +64,7 @@ function fetchWeather(){
     fetchTO(url,12000).then(r=>r.json()).then(render)
       .catch(()=>setTimeout(()=>fetchTO(url,12000).then(r=>r.json()).then(render)
         .catch(()=>{ if(!hasData) main.innerHTML='<div class="wx-err">天气获取失败，点击 ↻ 重试</div>'; }),3000));
-  };
+  }
   // 城市名反查（免费、免密钥、支持中文）
   function revName(lat,lon){
     return fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+lat+"&longitude="+lon+"&localityLanguage=zh")

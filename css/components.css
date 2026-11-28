@@ -98,6 +98,30 @@ body[data-anim="slide"] .digit{overflow:hidden;border-radius:8px;background:var(
 .wx-day .em{font-size:calc(1.6rem*var(--fscale,1));display:block;margin:4px 0}
 .wx-day b{color:var(--ink);font-weight:600}
 .wx-err{font-size:calc(.8rem*var(--fscale,1));color:var(--ink-3)}
+/* ============ 设置抽屉：天气城市手动设置 ============ */
+.wx-city-set{display:flex;align-items:stretch}
+.wx-city-set input{
+  flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--radius-sm) 0 0 var(--radius-sm);
+  padding:6px 8px;font-size:.85rem;background:var(--surface-2);color:var(--ink);
+}
+.wx-city-set input:focus{outline:none;border-color:var(--accent)}
+.wx-city-set button{
+  border:1px solid var(--line);border-left:none;border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  background:var(--surface-2);color:var(--ink-2);cursor:pointer;padding:6px 12px;font-size:.85rem;
+}
+.wx-city-set button:hover{color:var(--accent);border-color:var(--accent)}
+.wx-city-list{margin-top:6px;display:flex;flex-direction:column}
+.wx-city-cur{font-size:.72rem;color:var(--ink-3);padding:4px 0}
+.wx-city-item{
+  font-size:.8rem;color:var(--ink);padding:6px 8px;border-radius:var(--radius-sm);
+  cursor:pointer;margin-top:2px;background:var(--surface-2);
+}
+.wx-city-item:hover{background:var(--accent-soft);color:var(--accent)}
+.wx-city-auto{
+  margin-top:8px;border:none;background:transparent;color:var(--ink-3);cursor:pointer;
+  font-size:.72rem;padding:0;text-decoration:underline;
+}
+.wx-city-auto:hover{color:var(--accent)}
 /* 标题栏：天气更新时间戳，靠右、紧挨 ↻ 刷新按钮 */
 .wx-stamp{margin-left:auto;margin-right:8px;font-size:.65rem;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .wx-loading{animation:pulse 1.2s ease infinite}
