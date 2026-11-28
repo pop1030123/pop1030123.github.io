@@ -106,13 +106,14 @@ function openPop(cell,key){
     colors.map(c=>'<span class="sw" data-c="'+c+'" style="background:'+c+'"></span>').join("")+
     '</div><input placeholder="新标签名称（可选），如：生日 / 会议…">'+
     '<div class="row"><button class="primary">添加</button><button class="del">清空</button></div>';
-  let sel=null, selShape=DEF_SHAPE;
+  let sel=colors[0], selShape=DEF_SHAPE;   /* 默认选中第一个颜色（与默认形状一致） */
   pop.querySelectorAll(".sh").forEach(s=>s.onclick=(ev)=>{
     ev.stopPropagation();
     selShape = (selShape===s.dataset.s)? DEF_SHAPE : s.dataset.s;
     pop.querySelectorAll(".sh").forEach(x=>x.classList.toggle("on", x.dataset.s===selShape));
   });
   pop.querySelector('.sh[data-s="'+DEF_SHAPE+'"]').classList.add("on");
+  pop.querySelector('.sw[data-c="'+colors[0]+'"]').classList.add("on");
   function renderTags(){
     const tl=pop.querySelector(".taglist");
     tl.innerHTML=tags.map((t,i)=>'<span class="tag">'+shapeSVG(t.shape||DEF_SHAPE,t.color||"var(--ink-3)",10)+
@@ -139,8 +140,8 @@ function openPop(cell,key){
     const label=inp.value.trim();
     if(!sel&&!label) return;
     tags.push({color:sel,label:label,shape:selShape});
-    inp.value=""; sel=null; selShape=DEF_SHAPE;
-    pop.querySelectorAll(".sw").forEach(x=>x.classList.remove("on"));
+    inp.value=""; sel=colors[0]; selShape=DEF_SHAPE;
+    pop.querySelectorAll(".sw").forEach(x=>x.classList.toggle("on", x.dataset.c===sel));
     pop.querySelectorAll(".sh").forEach(x=>x.classList.toggle("on", x.dataset.s===DEF_SHAPE));
     renderTags(); commit(); closePop();
   };
